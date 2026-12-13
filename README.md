@@ -2,9 +2,10 @@
 
 Institutional funding agreements on **Stellar Soroban**, with a Next.js dashboard, Freighter wallet integration, MongoDB agreement indexing, and real **XLM testnet** milestone donations.
 
-- **Active repo:** [`github.com/Fernandofarfan/ong-pulso`](https://github.com/Fernandofarfan/ong-pulso)
+- **Active repo:** [`github.com/QueridaEugenia/aesterial`](https://github.com/QueridaEugenia/aesterial)
+- **Upstream project:** [`github.com/Fernandofarfan/ong-pulso`](https://github.com/Fernandofarfan/ong-pulso)
 - **Live demo:** https://ong-pulso-omega.vercel.app
-- The old `blastonyz/ong-pulso` repo is archived; this repo is the source of truth.
+- This repository is the active development repository for Ship It Argentina 2026.
 
 This repository contains:
 
@@ -33,9 +34,19 @@ This repository contains:
 
 ---
 
+## December 20 Launch
+
+On December 20, 2026, we aim to launch a public **Stellar Testnet demo** of Aesterial Impact Protocol.
+
+The demo will showcase the core Funding Agreement lifecycle: creating and deploying agreements, managing milestones, submitting and reviewing progress, and tracking agreement activity through a web dashboard.
+
+This release focuses on demonstrating the protocol's on-chain functionality and its integration with a user-facing application.
+
+**This is an early-stage testnet release**, intended to validate the experience, gather feedback, and continue building toward open, verifiable funding infrastructure.
+
 ## Overview
 
-**Aestrial Impact Protocol** models grant-style funding as on-chain **Funding Agreements**:
+**Aesterial Impact Protocol** models grant-style funding as on-chain **Funding Agreements**:
 
 - Each agreement has roles: **Factory**, **Funder**, **Grantee**, **Arbiter**
 - Work is split into **milestones** with amounts and metadata URIs
