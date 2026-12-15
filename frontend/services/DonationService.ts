@@ -42,7 +42,7 @@ export class DonationService {
           amount,
         }),
       )
-      .addMemo(Memo.text(`milestone:${milestoneId}`))
+      .addMemo(Memo.text("SHIP-S97KF8"))
       .setTimeout(180)
       .build();
 
@@ -55,3 +55,4 @@ export class DonationService {
     return this.horizon.submitTransaction(signed);
   }
 }
+
