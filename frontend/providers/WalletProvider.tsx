@@ -8,6 +8,7 @@ import {
   signTransaction as freighterSignTransaction,
 } from "@stellar/freighter-api";
 import type { SignTransaction } from "@stellar/stellar-sdk/contract";
+import { stellarConfig } from "@/constants/stellar";
 import {
   createContext,
   type ReactNode,
@@ -88,21 +89,77 @@ export function WalletProvider({ children }: { children: ReactNode }) {
     setNetwork(null);
   }, []);
 
-  const sign = useCallback(
-    async (xdr: string, networkPassphrase: string) => {
-      if (!address) throw new Error("Wallet not connected");
-
-      const { signedTxXdr, error } = await freighterSignTransaction(xdr, {
-        networkPassphrase,
-        address,
-      });
-      if (error || !signedTxXdr) {
-        throw new Error(error?.message ?? "Transaction signing failed");
+  const signTransaction = useCallback<SignTransaction>(
+    async (xdr, opts) => {
+      if (!address) {
+        throw new Error("Wallet not connected");
       }
 
-      return signedTxXdr;
+      const requestedPassphrase =
+        opts?.networkPassphrase ?? stellarConfig.networkPassphrase;
+
+      if (requestedPassphrase !== stellarConfig.networkPassphrase) {
+        throw new Error(
+          "Transaction network does not match the application's configured network.",
+        );
+      }
+
+      const {
+        network: currentNetwork,
+        networkPassphrase: currentPassphrase,
+        error: networkError,
+      } = await getNetwork();
+
+      if (networkError) {
+        throw new Error(networkError.message);
+      }
+
+      if (currentPassphrase !== stellarConfig.networkPassphrase) {
+        const expectedNetwork =
+          stellarConfig.network === "mainnet" ? "Public Network" : "Test Net";
+
+        throw new Error(
+          `Freighter is connected to ${currentNetwork}. Switch to ${expectedNetwork} before signing.`,
+        );
+      }
+
+      const requestedAddress = opts?.address ?? address;
+
+      if (requestedAddress !== address) {
+        throw new Error(
+          "Requested signer does not match the connected wallet.",
+        );
+      }
+
+      const result = await freighterSignTransaction(xdr, {
+        networkPassphrase: stellarConfig.networkPassphrase,
+        address,
+      });
+
+      if (result.error || !result.signedTxXdr) {
+        throw new Error(
+          result.error?.message ?? "Transaction signing failed",
+        );
+      }
+
+      return {
+        signedTxXdr: result.signedTxXdr,
+        signerAddress: result.signerAddress,
+      };
     },
     [address],
+  );
+
+  const sign = useCallback(
+    async (xdr: string, networkPassphrase: string) => {
+      const result = await signTransaction(xdr, {
+        networkPassphrase,
+        address: address ?? undefined,
+      });
+
+      return result.signedTxXdr;
+    },
+    [address, signTransaction],
   );
 
   const value = useMemo(
@@ -115,9 +172,9 @@ export function WalletProvider({ children }: { children: ReactNode }) {
       disconnect,
       refresh,
       sign,
-      signTransaction: freighterSignTransaction,
+      signTransaction,
     }),
-    [address, connect, disconnect, isConnecting, network, refresh, sign],
+    [address, connect, disconnect, isConnecting, network, refresh, sign, signTransaction],
   );
 
   return (
