@@ -266,7 +266,7 @@ export function DashboardPage() {
 
   return (
     <div className="min-h-screen bg-background text-foreground">
-      <aside className="fixed left-0 top-0 z-50 hidden h-screen w-[280px] flex-col border-r border-outline bg-surface md:flex">
+      <aside className="fixed left-0 top-0 z-50 hidden h-screen w-[280px] flex-col border-r border-outline bg-sidebar-background md:flex">
         {sidebar}
       </aside>
 
@@ -278,7 +278,7 @@ export function DashboardPage() {
             onClick={() => setSidebarOpen(false)}
             type="button"
           />
-          <aside className="absolute left-0 top-0 h-full w-[280px] border-r border-outline bg-surface">
+          <aside className="absolute left-0 top-0 h-full w-[280px] border-r border-outline bg-sidebar-background">
             {sidebar}
           </aside>
         </div>
