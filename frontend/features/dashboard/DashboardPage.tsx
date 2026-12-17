@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import { ConnectWalletButton } from "@/components/wallet/ConnectWalletButton";
 import { Button } from "@/components/ui/Button";
@@ -228,8 +228,12 @@ export function DashboardPage() {
     <div className="flex h-full flex-col">
       <div className="border-b border-outline p-6">
         <div className="flex items-center gap-3">
-          <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-primary text-on-primary shadow-[0_0_18px_rgba(137,206,255,0.25)]">
-            <span className="text-lg font-bold">⬡</span>
+          <div className="flex h-9 w-9 shrink-0 items-center justify-center">
+            <img
+              src="/aesterial-logo.png"
+              alt="Aesterial logo"
+              className="h-full w-full object-contain"
+            />
           </div>
           <div>
             <h1 className="text-lg font-bold tracking-[-0.01em]">
@@ -295,8 +299,12 @@ export function DashboardPage() {
               ☰
             </button>
             <div className="flex items-center gap-2 md:hidden">
-              <div className="flex h-7 w-7 items-center justify-center rounded-md bg-primary text-on-primary">
-                ⬡
+              <div className="flex h-7 w-7 shrink-0 items-center justify-center">
+                <img
+                  src="/aesterial-logo.png"
+                  alt="Aesterial logo"
+                  className="h-full w-full object-contain"
+                />
               </div>
               <span className="font-semibold">Aesterial</span>
             </div>
