@@ -237,9 +237,9 @@ export function DashboardPage() {
           </div>
           <div>
             <h1 className="text-lg font-bold tracking-[-0.01em]">
-              Aesterial Impact Protocol
+              Aesterial
             </h1>
-            <p className="text-sm text-muted">Institutional Funding</p>
+            <p className="text-sm text-muted">Impact Protocol</p>
           </div>
         </div>
       </div>
