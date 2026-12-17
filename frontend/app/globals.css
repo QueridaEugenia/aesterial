@@ -12,6 +12,7 @@
   --primary: #89ceff;
   --primary-container: #0ea5e9;
   --on-primary: #00344d;
+  --sidebar-background: #010318;
 }
 
 @theme inline {
@@ -28,6 +29,7 @@
   --color-on-primary: var(--on-primary);
   --font-sans: var(--font-geist-sans);
   --font-mono: var(--font-geist-mono);
+  --color-sidebar-background: var(--sidebar-background);
 }
 
 body {
