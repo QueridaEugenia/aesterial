@@ -14,8 +14,8 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "Aestrial Impact Protocol",
-  description: "Funding agreement dashboard on Stellar",
+  title: "Aesterial Impact Protocol",
+  description: "Open infrastructure for verifiable funding agreements.",
 };
 
 export default function RootLayout({
