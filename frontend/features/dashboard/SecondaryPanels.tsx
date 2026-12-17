@@ -191,16 +191,17 @@ export function DisbursementsPanel({
 
 export function ActivityPanel({
   agreements,
+  activity,
   storageVersion,
   onCleared,
   search,
 }: {
   agreements: IndexedAgreement[];
+  activity: ActivityEntry[];
   storageVersion: number;
   onCleared: () => void;
   search: string;
 }) {
-  const local = getActivity();
   const derived: ActivityEntry[] = agreements.map((agreement) => ({
     id: `idx-${agreement.contractId}`,
     type: "agreement",
@@ -210,7 +211,7 @@ export function ActivityPanel({
   }));
 
   const query = search.trim().toLowerCase();
-  const merged = [...local, ...derived]
+  const merged = [...activity, ...derived]
     .filter(
       (entry) =>
         !query ||

@@ -95,11 +95,10 @@ export function DashboardPage() {
     setActivityTick((value) => value + 1);
   }, []);
 
-  const activityFeed = useMemo(() => {
-    void activityTick;
-    return getActivity();
-    // Re-read localStorage when the section changes so Activity reflects clears.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+  const [activityFeed, setActivityFeed] = useState<ActivityEntry[]>([]);
+
+  useEffect(() => {
+    setActivityFeed(getActivity());
   }, [activityTick, activeSection]);
 
   const logAndRefresh = useCallback(
@@ -234,7 +233,7 @@ export function DashboardPage() {
           </div>
           <div>
             <h1 className="text-lg font-bold tracking-[-0.01em]">
-              Aestrial Impact Protocol
+              Aesterial Impact Protocol
             </h1>
             <p className="text-sm text-muted">Institutional Funding</p>
           </div>
@@ -299,7 +298,7 @@ export function DashboardPage() {
               <div className="flex h-7 w-7 items-center justify-center rounded-md bg-primary text-on-primary">
                 ⬡
               </div>
-              <span className="font-semibold">Aestrial</span>
+              <span className="font-semibold">Aesterial</span>
             </div>
           </div>
 
@@ -514,6 +513,7 @@ export function DashboardPage() {
           {activeSection === "activity" ? (
             <ActivityPanel
               agreements={indexed}
+              activity={activityFeed}
               onCleared={refreshActivity}
               search={search}
               storageVersion={activityTick}
@@ -532,3 +532,4 @@ export function DashboardPage() {
     </div>
   );
 }
+
