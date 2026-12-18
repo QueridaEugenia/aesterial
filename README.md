@@ -1,11 +1,21 @@
-# Aestrial Impact Protocol
+﻿# Aesterial Impact Protocol
 
-Institutional funding agreements on **Stellar Soroban**, with a Next.js dashboard, Freighter wallet integration, MongoDB agreement indexing, and real **XLM testnet** milestone donations.
+Open infrastructure for verifiable funding agreements on **Stellar Soroban**. Aesterial combines a Next.js dashboard, Freighter wallet integration, on-chain milestone management, and off-chain agreement indexing.
 
 - **Active repo:** [`github.com/QueridaEugenia/aesterial`](https://github.com/QueridaEugenia/aesterial)
 - **Upstream project:** [`github.com/Fernandofarfan/ong-pulso`](https://github.com/Fernandofarfan/ong-pulso)
 - **Live demo:** https://ong-pulso-omega.vercel.app
 - This repository is the active development repository for Ship It Argentina 2026.
+
+## Screenshots
+
+### Dashboard
+
+![Aesterial Dashboard](docs/screenshots/dashboard.png)
+
+### Funding Agreements
+
+![Funding Agreements](docs/screenshots/funding-agreements.png)
 
 This repository contains:
 
@@ -58,6 +68,7 @@ The contract follows the interface in [`SCOPE.md`](SCOPE.md) and the storage lay
 
 ---
 
+
 ## Architecture
 
 ```mermaid
@@ -65,36 +76,61 @@ flowchart LR
   subgraph client [Browser]
     UI[Next.js Dashboard]
     FW[Freighter Wallet]
+    LS[(Browser localStorage)]
   end
 
-  subgraph app [Next.js Server]
+  subgraph app [Next.js Application]
     API["/api/agreements"]
     DEPLOY["/api/agreements/deploy"]
-    MDB[(MongoDB)]
+    STATUS["/api/status"]
+    IDX[Agreement Index Service]
+    SDK[Stellar SDK]
+    CLI[Stellar CLI fallback]
+    DB[(MongoDB)]
+    FILE[(Local JSON file)]
   end
 
-  subgraph chain [Stellar Testnet]
+  subgraph stellar [Stellar Testnet]
     RPC[Soroban RPC]
-    C1[Funding Agreement Contract]
+    CONTRACT[Funding Agreement Contract]
+    HORIZON[Horizon API]
   end
 
-  UI --> FW
-  UI --> RPC
-  UI --> API
-  UI --> DEPLOY
-  API --> MDB
-  DEPLOY --> MDB
-  DEPLOY -->|stellar CLI| C1
-  FW -->|sign txs| RPC
-  RPC --> C1
+  UI --> IDX
+  IDX --> API
+  IDX --> DEPLOY
+  IDX --> STATUS
+  IDX <--> LS
+
+  API --> DB
+  API --> FILE
+  DEPLOY --> SDK
+  SDK -. fallback .-> CLI
+  SDK --> RPC
+  CLI --> CONTRACT
+  RPC --> CONTRACT
+
+  UI <--> FW
+  FW -->|sign transactions| RPC
+  UI -->|XLM donations| HORIZON
+
+  classDef client fill:#172554,stroke:#60a5fa,color:#fff
+  classDef server fill:#27272a,stroke:#a1a1aa,color:#fff
+  classDef chain fill:#422006,stroke:#f59e0b,color:#fff
+
+  class UI,FW,LS client
+  class API,DEPLOY,STATUS,IDX,SDK,CLI,DB,FILE server
+  class RPC,CONTRACT,HORIZON chain
 ```
 
 | Layer | Responsibility |
 |--------|----------------|
-| **Soroban contract** | Agreement state, milestones, roles, events |
-| **Frontend** | Dashboard, wallet signing, donations, agreement creation UI |
-| **MongoDB** | Index of deployed contract IDs, titles, organizations, milestone metadata |
-| **Stellar CLI** | Used by the deploy API route to build/deploy/initialize contracts |
+| **Soroban contract** | Agreement lifecycle, milestone states, roles, permissions, and events |
+| **Frontend** | Dashboard, wallet integration, agreement management, and XLM donations |
+| **Agreement index** | Off-chain metadata and contract discovery, using MongoDB or a local JSON fallback |
+| **Browser storage** | Local agreement copies and recent on-chain state for recovery and enrichment |
+| **Stellar SDK / CLI** | Server-side contract deployment and initialization |
+| **Stellar network** | Soroban RPC for contract interactions and Horizon for XLM payments |
 
 ---
 
@@ -103,8 +139,8 @@ flowchart LR
 ### Smart contract
 
 - Initialize agreement with dynamic milestones
-- Lifecycle: Draft → Active → Paused → Completed / Cancelled / Archived
-- Milestone flow: Pending → Submitted → Approved / Rejected → Completed
+- Lifecycle: Draft â†’ Active â†’ Paused â†’ Completed / Cancelled / Archived
+- Milestone flow: Pending â†’ Submitted â†’ Approved / Rejected â†’ Completed
 - Role-based authorization and contract events
 - Query API: agreement, status, milestones, participants, config
 
@@ -113,54 +149,66 @@ flowchart LR
 - **Dashboard**: live agreement status, milestone progress, lifecycle actions
 - **Funding Agreements**: deploy + initialize + index new agreements from the UI
 - **Organizations**: derived rollup of the agreement index (per-organization totals)
-- **Freighter** connect and transaction signing
-- **XLM donations** to grantee with memo `milestone:<id>` on testnet
+- **Freighter** wallet integration with automatic connection restoration and transaction signing
+- **XLM donations** to the grantee through Stellar Horizon, using a fixed transaction memo
 - Auto-refresh of on-chain and indexed data (React Query + `no-store` API cache)
 
 ---
 
 ## Prerequisites
 
+### To run the dashboard locally
+
 | Tool | Purpose |
 |------|---------|
-| [Rust](https://rustup.rs/) | Build Soroban contract |
-| [Stellar CLI](https://developers.stellar.org/docs/tools/cli) | `stellar contract build/deploy/invoke` |
-| [Node.js](https://nodejs.org/) 20+ | Frontend and API routes |
-| [Freighter](https://www.freighter.app/) | Browser wallet (testnet) |
-| [MongoDB Atlas](https://www.mongodb.com/atlas) or local MongoDB | Agreement index |
-| Testnet XLM | [Stellar testnet faucet](https://laboratory.stellar.org/#account-creator) |
+| [Node.js](https://nodejs.org/) 20+ | Run the Next.js application |
+| npm | Install frontend dependencies |
+| Modern web browser | Access the dashboard |
 
-Verify CLI:
+### For wallet and on-chain interactions
+
+| Tool | Purpose |
+|------|---------|
+| [Freighter](https://www.freighter.app/) | Browser wallet for Stellar Testnet |
+| Testnet XLM | Fund the wallet for transactions |
+
+### For contract development and deployment
+
+| Tool | Purpose |
+|------|---------|
+| [Rust](https://rustup.rs/) | Build the Soroban contract |
+| [Stellar CLI](https://developers.stellar.org/docs/tools/cli) | Build, deploy, and invoke contracts |
+| MongoDB Atlas or local MongoDB | Optional persistent agreement index |
+
+Verify the local frontend environment:
 
 ```bash
-stellar --version
-cargo --version
 node --version
-```
+npm --version
 
 ---
 
 ## Project structure
 
 ```
-ong/
-├── src/lib.rs              # Soroban Funding Agreement contract
-├── Cargo.toml
-├── Makefile                # Build, deploy, invoke helpers
-├── .env                    # CLI secrets (SECRET_KEY, OWNER_ADDRESS, MongoDB)
-├── SCOPE.md                # Public contract interface spec
-├── STORAGE.md              # On-chain storage model
-├── DESIGN.md               # UI design system
-├── FRONTEND.md             # Frontend architecture guide
-└── frontend/
-    ├── app/                # Next.js App Router
-    │   └── api/agreements/ # MongoDB + deploy routes
-    ├── features/dashboard/ # Main dashboard UI
-    ├── contracts/funding-agreement/  # Generated TypeScript bindings
-    ├── hooks/              # React Query hooks
-    ├── services/           # Contract, donation, index services
-    ├── providers/          # Wallet, Soroban, Query providers
-    └── .env.local          # Frontend env (copy from .env.example)
+aesterial/
+â”œâ”€â”€ src/lib.rs              # Soroban Funding Agreement contract
+â”œâ”€â”€ Cargo.toml
+â”œâ”€â”€ Makefile                # Build, deploy, invoke helpers
+â”œâ”€â”€ .env                    # CLI secrets (SECRET_KEY, OWNER_ADDRESS, MongoDB)
+â”œâ”€â”€ SCOPE.md                # Public contract interface spec
+â”œâ”€â”€ STORAGE.md              # On-chain storage model
+â”œâ”€â”€ DESIGN.md               # UI design system
+â”œâ”€â”€ FRONTEND.md             # Frontend architecture guide
+â””â”€â”€ frontend/
+    â”œâ”€â”€ app/                # Next.js App Router
+    â”‚   â””â”€â”€ api/agreements/ # MongoDB + deploy routes
+    â”œâ”€â”€ features/dashboard/ # Main dashboard UI
+    â”œâ”€â”€ contracts/funding-agreement/  # Generated TypeScript bindings
+    â”œâ”€â”€ hooks/              # React Query hooks
+    â”œâ”€â”€ services/           # Contract, donation, index services
+    â”œâ”€â”€ providers/          # Wallet, Soroban, Query providers
+    â””â”€â”€ .env.local          # Frontend env (copy from .env.example)
 ```
 
 ---
@@ -169,28 +217,27 @@ ong/
 
 ### Root `.env` (contract CLI + deploy API)
 
-Create `ong/.env`:
+Create `aesterial/.env`:
 
 ```env
 RPC_URL=https://soroban-testnet.stellar.org
 NETWORK_PASSPHRASE=Test SDF Network ; September 2015
-SECRET_KEY=S...                          # Testnet secret key (never commit)
-OWNER_ADDRESS=G...                       # Default factory/funder/grantee/arbiter
-MONGODB_URI=mongodb+srv://.../impact_protocol?retryWrites=true&w=majority
-MONGODB_DB=impact_protocol
+SECRET_KEY=S...                 # Testnet secret key (never commit)
+OWNER_ADDRESS=G...              # Default participant address
+DEPLOY_API_TOKEN=your-secret-token
 ```
 
-> The deploy API route reads this file to sign transactions with `SECRET_KEY` and default participant addresses.
+> The root `.env` is used by the deploy API to read server-side credentials. It is not required to run the dashboard locally. Never commit secret keys or deploy tokens.
 
 ### MongoDB (Atlas)
 
-Without Mongo the app falls back to an in-memory file index seeded with demo agreements (fine for the demo). For real persistence:
+MongoDB is optional. Without a MongoDB connection, the application uses a local JSON file fallback seeded with demo agreements. For persistent agreement indexing across deployments, configure MongoDB:
 
 1. Create a free cluster at [MongoDB Atlas](https://www.mongodb.com/atlas)
 2. Create a DB user + allow network access (0.0.0.0/0 or your IP)
 3. Copy the connection string and set it in **both** places:
-   - `frontend/.env.local` → `MONGODB_URI=mongodb+srv://user:pass@cluster.../impact_protocol?retryWrites=true&w=majority`
-   - Vercel → Project Settings → Environment Variables → add `MONGODB_URI` (Production) → redeploy
+   - `frontend/.env.local` â†’ `MONGODB_URI=mongodb+srv://user:pass@cluster.../impact_protocol?retryWrites=true&w=majority`
+   - Vercel â†’ Project Settings â†’ Environment Variables â†’ add `MONGODB_URI` (Production) â†’ redeploy
 
 ### Deploy API (on-chain from prod)
 
@@ -206,7 +253,7 @@ Create `frontend/.env.local` from [`frontend/.env.example`](frontend/.env.exampl
 NEXT_PUBLIC_STELLAR_NETWORK=testnet
 NEXT_PUBLIC_STELLAR_RPC_URL=https://soroban-testnet.stellar.org
 NEXT_PUBLIC_FUNDING_AGREEMENT_CONTRACT_ID=C...
-MONGODB_URI=mongodb+srv://.../impact_protocol?retryWrites=true&w=majority
+MONGODB_URI=
 MONGODB_DB=impact_protocol
 ```
 
@@ -228,7 +275,7 @@ make help          # List available targets
 make test          # Run Rust unit tests
 make fmt           # Format Rust code
 make build         # Build WASM
-make bindings      # Generate TypeScript client → frontend/contracts/funding-agreement
+make bindings      # Generate TypeScript client â†’ frontend/contracts/funding-agreement
 make deploy        # Deploy to testnet (prints new contract ID)
 make init          # Initialize deployed contract with milestones
 ```
@@ -295,10 +342,10 @@ Open [http://localhost:3000](http://localhost:3000).
 
 ### Wallet setup
 
-1. Install **Freighter**
-2. Switch network to **Testnet**
-3. Fund the account with testnet XLM
-4. Click **Connect Wallet** in the dashboard header
+1. Install the **Freighter** browser extension.
+2. Switch the wallet network to **Testnet**.
+3. Fund the account with testnet XLM.
+4. Open the dashboard. If Freighter is already authorized, the application automatically restores the wallet connection. Otherwise, approve access when prompted.
 
 ### UI sections
 
@@ -313,25 +360,26 @@ Open [http://localhost:3000](http://localhost:3000).
 
 ## End-to-end workflow
 
-### 1. Create a new agreement (recommended — from UI)
+### 1. Create a new agreement (recommended â€” from UI)
 
-1. Go to **Funding Agreements**
-2. Fill title, organization, metadata URI, optional donation receiver (grantee)
-3. Add dynamic milestones (amount + metadata URI)
-4. Click **Deploy + Initialize + Index**
+1. Go to **Funding Agreements**.
+2. Fill in the title, organization, metadata URI, and optional donation receiver (grantee).
+3. Add milestones with their amounts and metadata URIs.
+4. Click **Deploy + Initialize + Index**.
 5. The app will:
-   - Build and deploy the contract via Stellar CLI
-   - Initialize it with your milestones
-   - Save the contract ID to MongoDB
-   - Switch the dashboard to the new contract
+   - Attempt to deploy and initialize the contract using the Stellar SDK.
+   - Fall back to the Stellar CLI if the SDK deployment fails.
+   - Save the agreement metadata in the configured index (MongoDB or local JSON fallback).
+   - Store a local browser copy for recovery.
+   - Switch the dashboard to the new contract.
 
-**Requirements:** `stellar` CLI in PATH, root `.env` with `SECRET_KEY` and `OWNER_ADDRESS`, MongoDB configured in `frontend/.env.local`.
+**Requirements:** root `.env` with `SECRET_KEY`, `DEPLOY_API_TOKEN`, and either `OWNER_ADDRESS` or `PUBLIC_KEY`. The pre-built contract WASM must be available at `frontend/artifacts/funding_agreement.wasm` for the SDK deployment path. Stellar CLI is used as a fallback. MongoDB is optional.
 
 ### 2. Operate an agreement
 
 1. Open **Dashboard** (or click an agreement in the list)
 2. **Activate** when status is Draft
-3. Run milestone actions: Submit → Approve → Complete
+3. Run milestone actions: Submit â†’ Approve â†’ Complete
 4. **Donate XLM** to milestones (sends testnet payment to grantee)
 
 ### 3. CLI-only workflow
@@ -352,8 +400,9 @@ Then set `NEXT_PUBLIC_FUNDING_AGREEMENT_CONTRACT_ID` in `frontend/.env.local` an
 | Route | Method | Description |
 |-------|--------|-------------|
 | `/api/agreements` | `GET` | List indexed agreements (newest first) |
-| `/api/agreements` | `POST` | Upsert agreement metadata |
-| `/api/agreements/deploy` | `POST` | Build, deploy, initialize, and index a new agreement |
+| `/api/agreements` | `POST` | Upsert agreement metadata (does not deploy a contract) |
+| `/api/agreements/deploy` | `POST` | Deploy, initialize, and index a new agreement |
+| `/api/status` | `GET` | Report network, contract configuration, storage type, and deploy readiness |
 
 Deploy request body example:
 
@@ -370,7 +419,7 @@ Deploy request body example:
 }
 ```
 
-All agreement routes use `dynamic = "force-dynamic"` and `Cache-Control: no-store`.
+The API routes are dynamically rendered and return `Cache-Control: no-store` responses to avoid serving stale configuration or agreement data.
 
 ---
 
@@ -390,7 +439,7 @@ All agreement routes use `dynamic = "force-dynamic"` and `Cache-Control: no-stor
 - **Never commit** `.env` or `frontend/.env.local`
 - Use **testnet keys only** for development
 - Rotate credentials if they were exposed in chat or logs
-- `SECRET_KEY` is used server-side by the deploy route — restrict production access
+- `SECRET_KEY` is used server-side by the deploy route â€” restrict production access
 - Donations are native XLM payments; the contract does not custody funds
 
 ---
@@ -415,13 +464,15 @@ The agreement may already be **Active** on-chain. Only **Draft** agreements can 
 
 ### MongoDB index unavailable
 
-Set `MONGODB_URI` and `MONGODB_DB` in `frontend/.env.local` and restart `npm run dev`.
+MongoDB is optional. Without `MONGODB_URI`, the application uses the local JSON file fallback. For persistent agreement indexing, configure `MONGODB_URI` and `MONGODB_DB` in `frontend/.env.local` and restart `npm run dev`.
 
 ### Deploy from UI fails
 
-- Confirm `stellar` is installed and on PATH
-- Check root `.env` has valid `SECRET_KEY` and funded testnet account
-- Check terminal/server logs for CLI errors
+- Check `GET /api/status` to verify deployment configuration.
+- Confirm the root `.env` or server environment includes `SECRET_KEY`, `DEPLOY_API_TOKEN`, and either `OWNER_ADDRESS` or `PUBLIC_KEY`.
+- Ensure the pre-built contract WASM is available at `frontend/artifacts/funding_agreement.wasm` for the SDK deployment path.
+- If SDK deployment fails, verify that Stellar CLI is installed and available on PATH for the fallback.
+- Check server logs for the deployment error. Never expose secret keys or deploy tokens.
 
 ### Donations fail
 
@@ -431,7 +482,7 @@ Set `MONGODB_URI` and `MONGODB_DB` in `frontend/.env.local` and restart `npm run
 
 ### Transaction simulation `Error(Contract, #4)`
 
-Usually **InvalidState** — the action is not allowed in the current agreement or milestone status.
+Usually **InvalidState** â€” the action is not allowed in the current agreement or milestone status.
 
 ---
 
