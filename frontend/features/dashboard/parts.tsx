@@ -130,7 +130,7 @@ export function RowCard({
   if (onSelect) {
     return (
       <button
-        className="w-full rounded-xl border border-outline/60 bg-surface-low p-4 text-left transition hover:border-primary/50"
+        className="w-full rounded-xl border border-outline/60 bg-sidebar-background p-4 text-left transition hover:border-primary/50"
         type="button"
         onClick={onSelect}
       >
