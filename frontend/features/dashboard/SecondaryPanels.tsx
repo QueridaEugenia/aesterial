@@ -322,7 +322,7 @@ export function SettingsPanel({
         ) : null}
 
         {config ? (
-          <div className="mt-5 rounded-xl border border-outline/60 bg-surface-low p-4">
+          <div className="mt-5 rounded-xl border border-outline/60 bg-sidebar-background p-4">
             <p className="mb-2 font-mono text-xs uppercase tracking-[0.08em] text-muted">
               Root .env checklist
             </p>
@@ -388,7 +388,7 @@ export function SettingsPanel({
           </p>
         </div>
 
-        <div className="mt-6 rounded-xl border border-outline/60 bg-surface-low p-4 text-sm text-muted">
+        <div className="mt-6 rounded-xl border border-outline/60 bg-sidebar-background p-4 text-sm text-muted">
           <p className="mb-1 font-mono text-xs uppercase tracking-[0.08em]">
             Local activity log
           </p>
@@ -414,7 +414,7 @@ export function SettingsPanel({
 
 function SettingRow({ label, value }: { label: string; value: string }) {
   return (
-    <div className="flex items-center justify-between gap-4 rounded-xl border border-outline/60 bg-surface-low px-3 py-2">
+    <div className="flex items-center justify-between gap-4 rounded-xl border border-outline/60 bg-sidebar-background px-3 py-2">
       <span className="text-muted">{label}</span>
       <span className="truncate font-mono text-sm text-foreground">{value}</span>
     </div>

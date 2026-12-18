@@ -289,7 +289,7 @@ export function AgreementIndexPanel({
             demo. Factory defaults to OWNER_ADDRESS from the root .env.
           </p>
 
-          <div className="rounded-2xl border border-outline bg-surface-low p-4">
+          <div className="rounded-2xl border border-outline bg-sidebar-background p-4">
             <div className="mb-3 flex items-center justify-between">
               <h3 className="font-semibold">Milestones</h3>
               <Button type="button" variant="secondary" onClick={addMilestone}>

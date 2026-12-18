@@ -73,7 +73,7 @@ export function Field({
         {label}
       </span>
       <input
-        className="w-full rounded-lg border border-outline bg-background px-3 py-2 font-mono text-sm text-foreground outline-none ring-primary/30 transition placeholder:text-muted/50 focus:border-primary focus:ring-2 read-only:text-muted"
+        className="w-full rounded-lg border border-outline bg-surface-low px-3 py-2 font-mono text-sm text-foreground outline-none ring-primary/30 transition placeholder:text-muted/50 focus:border-primary focus:ring-2 read-only:text-muted"
         onChange={onChange ? (event) => onChange(event.target.value) : undefined}
         placeholder={placeholder}
         readOnly={readOnly}
@@ -87,7 +87,7 @@ export function Field({
 
 export function Info({ label, value }: { label: string; value: string }) {
   return (
-    <div className="flex justify-between gap-4 rounded-xl border border-outline/60 bg-surface-low px-3 py-2">
+    <div className="flex justify-between gap-4 rounded-xl border border-outline/60 bg-sidebar-background px-3 py-2">
       <dt className="text-muted">{label}</dt>
       <dd className="truncate text-right font-mono text-sm font-medium text-foreground">
         {value}
@@ -140,7 +140,7 @@ export function RowCard({
   }
 
   return (
-    <div className="rounded-xl border border-outline/60 bg-surface-low p-4 transition hover:border-primary/50">
+    <div className="rounded-xl border border-outline/60 bg-sidebar-background p-4 transition hover:border-primary/50">
       {content}
     </div>
   );
@@ -163,7 +163,7 @@ export function EmptyState({
   description: string;
 }) {
   return (
-    <div className="rounded-xl border border-dashed border-outline/70 bg-surface-low px-4 py-8 text-center">
+    <div className="rounded-xl border border-dashed border-outline/70 bg-sidebar-background px-4 py-8 text-center">
       <p className="font-semibold text-foreground">{title}</p>
       <p className="mt-1 text-sm text-muted">{description}</p>
     </div>

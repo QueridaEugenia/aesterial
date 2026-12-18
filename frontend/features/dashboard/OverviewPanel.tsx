@@ -513,7 +513,7 @@ export function OverviewPanel({
             </p>
           </div>
           {agreement.data ? (
-            <div className="mt-4 rounded-xl border border-outline/60 bg-surface-low p-3 text-sm text-muted">
+            <div className="mt-4 rounded-xl border border-outline/60 bg-sidebar-background p-3 text-sm text-muted">
               On-chain status:{" "}
               <span className="font-mono text-foreground">{currentStatus}</span>
             </div>
@@ -566,7 +566,7 @@ export function OverviewPanel({
 
               return (
                 <div
-                  className="rounded-2xl border border-outline bg-surface-low p-4"
+                  className="rounded-2xl border border-outline bg-sidebar-background p-4"
                   key={milestone.id}
                 >
                   <div className="mb-3 flex items-center justify-between">
@@ -640,7 +640,7 @@ export function OverviewPanel({
                     </Button>
                   </div>
 
-                  <div className="mt-4 rounded-xl border border-outline/60 bg-background/40 p-3">
+                  <div className="mt-4 rounded-xl border border-outline/60 bg-sidebar-background p-3">
                     <div className="mb-3 flex items-center justify-between gap-3">
                       <div>
                         <p className="font-mono text-sm text-primary">

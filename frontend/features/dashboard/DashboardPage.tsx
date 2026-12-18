@@ -342,7 +342,7 @@ export function DashboardPage() {
                     onClick={() => setBellOpen(false)}
                     type="button"
                   />
-                  <div className="absolute right-0 z-50 mt-2 w-80 rounded-xl border border-outline bg-surface p-3 shadow-2xl">
+                  <div className="absolute right-0 z-50 mt-2 w-80 rounded-xl border border-outline bg-sidebar-background p-3 shadow-2xl">
                     <p className="mb-2 font-mono text-xs uppercase tracking-[0.08em] text-muted">
                       Recent activity
                     </p>

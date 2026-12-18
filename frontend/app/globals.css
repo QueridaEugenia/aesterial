@@ -1,7 +1,7 @@
 @import "tailwindcss";
 
 :root {
-  --background: #0f1418;
+  --background: #010318;
   --foreground: #dee3e9;
   --surface: #18181b;
   --surface-low: #171c20;
@@ -44,13 +44,10 @@ body {
 }
 
 .glass-panel {
-  background: rgba(24, 24, 27, 0.62);
+  background: #010318;
   border: 1px solid rgba(62, 72, 80, 0.72);
-  backdrop-filter: blur(12px);
 }
 
 .subtle-gradient {
-  background:
-    radial-gradient(circle at top right, rgba(137, 206, 255, 0.08), transparent 32%),
-    linear-gradient(180deg, rgba(137, 206, 255, 0.03), rgba(15, 20, 24, 0));
+  background: #010318;
 }
