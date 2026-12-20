@@ -7,12 +7,10 @@ export default function NotFound() {
         STELLAR AGREEMENTS
       </p>
       <h1 className="text-4xl font-bold tracking-[-0.02em]">404</h1>
-      <p className="text-muted">
-        This page does not exist. The dashboard lives at the home route.
-      </p>
+      <p className="text-muted">This page does not exist.</p>
       <Link
         className="rounded-lg bg-primary px-5 py-2.5 font-medium text-on-primary transition hover:opacity-90"
-        href="/"
+        href="/dashboard"
       >
         Back to Dashboard
       </Link>
