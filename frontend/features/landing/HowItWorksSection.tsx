@@ -11,7 +11,6 @@ export function HowItWorksSection({
   const [activeIndex, setActiveIndex] = useState(0);
   const tabRefs = useRef<Array<HTMLButtonElement | null>>([]);
   const stepCount = copy.steps.length;
-  const activeStep = copy.steps[activeIndex];
 
   const focusStep = (index: number) => {
     const next = (index + stepCount) % stepCount;
@@ -77,16 +76,14 @@ export function HowItWorksSection({
                     aria-controls={`how-step-panel-${index}`}
                     tabIndex={active ? 0 : -1}
                     onClick={() => setActiveIndex(index)}
-                    className={`flex shrink-0 items-center gap-3 rounded-lg border px-3.5 py-2.5 text-left font-mono text-sm transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/60 lg:w-full lg:px-4 lg:py-3 ${
-                      active
+                    className={`flex shrink-0 items-center gap-3 rounded-lg border px-3.5 py-2.5 text-left font-mono text-sm transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/60 lg:w-full lg:px-4 lg:py-3 ${active
                         ? "border-primary/50 bg-primary/10 text-foreground"
                         : "border-transparent text-muted hover:bg-surface hover:text-foreground"
-                    }`}
+                      }`}
                   >
                     <span
-                      className={`font-mono text-xs ${
-                        active ? "text-primary" : "text-muted/70"
-                      }`}
+                      className={`font-mono text-xs ${active ? "text-primary" : "text-muted/70"
+                        }`}
                     >
                       {String(index + 1).padStart(2, "0")}
                     </span>
@@ -96,35 +93,41 @@ export function HowItWorksSection({
               })}
             </div>
 
-            <div
-              role="tabpanel"
-              id={`how-step-panel-${activeIndex}`}
-              aria-labelledby={`how-step-tab-${activeIndex}`}
-              className="flex min-h-60 flex-1 flex-col justify-center border-t border-outline/50 pt-6 lg:border-l lg:border-t-0 lg:pl-12 lg:pt-0"
-            >
-              <p className="font-mono text-xs uppercase tracking-[0.18em] text-primary">
-                {copy.stepLabel} {String(activeIndex + 1).padStart(2, "0")} /{" "}
-                {String(stepCount).padStart(2, "0")}
-              </p>
-              <h3 className="mt-3 text-2xl font-semibold tracking-[-0.01em] md:text-3xl">
-                {activeStep.title}
-              </h3>
-              <p className="mt-4 max-w-xl text-pretty leading-relaxed text-muted">
-                {activeStep.body}
-              </p>
-            </div>
-          </div>
+            {copy.steps.map((step, index) => (
+              <div
+                key={step.label}
+                role="tabpanel"
+                id={`how-step-panel-${index}`}
+                aria-labelledby={`how-step-tab-${index}`}
+                tabIndex={0}
+                hidden={index !== activeIndex}
+                className={`${index === activeIndex ? "flex" : "hidden"
+                  } min-h-60 flex-1 flex-col justify-center border-t border-outline/50 pt-6 lg:border-l lg:border-t-0 lg:pl-12 lg:pt-0`}
+              >
+                <p className="font-mono text-xs uppercase tracking-[0.18em] text-primary">
+                  {copy.stepLabel} {String(index + 1).padStart(2, "0")} /{" "}
+                  {String(stepCount).padStart(2, "0")}
+                </p>
+                <h3 className="mt-3 text-2xl font-semibold tracking-[-0.01em] md:text-3xl">
+                  {step.title}
+                </h3>
+                <p className="mt-4 max-w-xl text-pretty leading-relaxed text-muted">
+                  {step.body}
+                </p>
+              </div>
+            ))}
+        </div>
 
-          <div className="mt-8 rounded-xl border border-outline/60 bg-background/60 px-5 py-4">
-            <p className="font-mono text-xs uppercase tracking-[0.14em] text-muted">
-              {copy.noteTitle}
-            </p>
-            <p className="mt-2 text-sm leading-relaxed text-muted">
-              {copy.note}
-            </p>
-          </div>
+        <div className="mt-8 rounded-xl border border-outline/60 bg-background/60 px-5 py-4">
+          <p className="font-mono text-xs uppercase tracking-[0.14em] text-muted">
+            {copy.noteTitle}
+          </p>
+          <p className="mt-2 text-sm leading-relaxed text-muted">
+            {copy.note}
+          </p>
         </div>
       </div>
+    </div>
     </section>
   );
 }
