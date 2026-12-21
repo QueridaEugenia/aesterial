@@ -3,9 +3,15 @@
 Open infrastructure for verifiable funding agreements on **Stellar Soroban**. Aesterial combines a Next.js dashboard, Freighter wallet integration, on-chain milestone management, and off-chain agreement indexing.
 
 - **Active repo:** [`github.com/QueridaEugenia/aesterial`](https://github.com/QueridaEugenia/aesterial)
-- **Upstream project:** [`github.com/Fernandofarfan/ong-pulso`](https://github.com/Fernandofarfan/ong-pulso)
-- **Live demo:** https://ong-pulso-omega.vercel.app
-- This repository is the active development repository for Ship It Argentina 2026.
+- **Upstream origin (historical):** [`github.com/Fernandofarfan/ong-pulso`](https://github.com/Fernandofarfan/ong-pulso)
+- **Live demo (Stellar Testnet):** https://aesterial.org/
+- **Dashboard:** https://aesterial.org/dashboard
+- **Release:** v1.0.0 (Stellar Ship It Mission 10)
+
+### Try the published version
+
+- Open https://aesterial.org/ to visit the institutional landing page.
+- Open https://aesterial.org/dashboard to access the dashboard.
 
 ## Screenshots
 
@@ -29,6 +35,7 @@ This repository contains:
 ## Table of contents
 
 - [Overview](#overview)
+- [Release v1.0.0](#release-v100)
 - [Architecture](#architecture)
 - [Features](#features)
 - [Prerequisites](#prerequisites)
@@ -44,15 +51,18 @@ This repository contains:
 
 ---
 
-## December 20 Launch
+## Release v1.0.0
 
-On December 20, 2026, we aim to launch a public **Stellar Testnet demo** of Aesterial Impact Protocol.
+**v1.0.0** is the Stellar Ship It Mission 10 (Launch) release of Aesterial Impact Protocol. It provides a public **Stellar Testnet** demo of the Funding Agreement lifecycle.
 
-The demo will showcase the core Funding Agreement lifecycle: creating and deploying agreements, managing milestones, submitting and reviewing progress, and tracking agreement activity through a web dashboard.
+The demo showcases the core flow: creating and deploying funding agreements, managing milestones, submitting and reviewing progress, and tracking agreement activity through a web dashboard.
 
-This release focuses on demonstrating the protocol's on-chain functionality and its integration with a user-facing application.
+- **Landing page:** https://aesterial.org/
+- **Dashboard:** https://aesterial.org/dashboard
 
-**This is an early-stage testnet release**, intended to validate the experience, gather feedback, and continue building toward open, verifiable funding infrastructure.
+This release has not undergone an independent security audit and operates on Stellar Testnet, using test XLM rather than real-value assets.
+
+The contract manages agreement state, roles, permissions, and milestone transitions on-chain. Native XLM payments are handled separately through Stellar transactions; they are not automatically triggered by milestone approval, and the contract does not custody funds.
 
 ## Overview
 
@@ -185,6 +195,7 @@ Verify the local frontend environment:
 ```bash
 node --version
 npm --version
+```
 
 ---
 
@@ -217,7 +228,7 @@ aesterial/
 
 ### Root `.env` (contract CLI + deploy API)
 
-Create `aesterial/.env`:
+Create `.env` in the repository root:
 
 ```env
 RPC_URL=https://soroban-testnet.stellar.org
@@ -329,7 +340,8 @@ npm install
 npm run dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000).
+- Open [http://localhost:3000](http://localhost:3000) for the institutional landing page.
+- Open [http://localhost:3000/dashboard](http://localhost:3000/dashboard) for the dashboard.
 
 ### Scripts
 
